@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Carrito · El Zafiro</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #fdf6f0;
+      margin: 0;
+      padding: 0;
+    }
+
+    .carrito-container {
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 2rem;
+      background-color: #fff;
+      border-radius: 12px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      text-align: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      margin-bottom: 1rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1.5rem;
+    }
+
+    table th, table td {
+      padding: 12px;
+      text-align: center;
+      border-bottom: 1px solid #ddd;
+    }
+
+    table th {
+      background-color: #f5f5f5;
+    }
+
+    .btn-cantidad {
+      padding: 4px 10px;
+      margin: 0 4px;
+      border: none;
+      border-radius: 4px;
+      font-weight: bold;
+      cursor: pointer;
+      background-color: #ddd;
+    }
+
+    .btn-cantidad:hover {
+      background-color: #bbb;
+    }
+
+    .btn-eliminar {
+      background: none;
+      border: none;
+      color: #b00000;
+      cursor: pointer;
+      font-size: 1.2rem;
+    }
+
+    .btn-eliminar:hover {
+      color: #ff0000;
+    }
+
+    .total {
+      text-align: right;
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+
+    .btn-vaciar, .btn-comprar {
+      display: inline-block;
+      padding: 10px 20px;
+      background-color: #362828;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      margin-right: 10px;
+      transition: background-color 0.3s ease;
+    }
+
+    .btn-vaciar:hover, .btn-comprar:hover {
+      background-color: #8b0000;
+    }
+
+    .nav {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .nav a {
+      color: #333;
+      text-decoration: none;
+      margin: 0 10px;
+      font-weight: 500;
+    }
+
+    .nav a:hover {
+      color: #241e1e;
+    }
+
+    /* Métodos de pago */
+    .metodos-pago {
+      text-align: center;
+      margin-top: 30px;
+    }
+
+    .btn-pago {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 20px;
+      margin: 8px;
+      background: #fff;
+      border: 2px solid #ddd;
+      border-radius: 10px;
+      text-decoration: none;
+      color: #222;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+      transition: transform .12s ease, box-shadow .12s ease;
+    }
+    .btn-pago:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 24px rgba(0,0,0,0.12);
+    }
+    .logo-pago {
+      width: 26px;
+      height: 26px;
+      object-fit: contain;
+    }
+
+    /* Modal QR */
+    .qr-modal {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      background: rgba(0,0,0,0.45);
+    }
+    .qr-modal.open {
+      display: flex;
+    }
+    .qr-card {
+      width: 92%;
+      max-width: 520px;
+      background: #fff;
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+    .qr-card img.qr {
+      width: 220px;
+      height: 220px;
+      object-fit: contain;
+      margin-bottom: 12px;
+    }
+    .qr-card .small {
+      font-size: 0.95rem;
+      color:#444;
+      margin-bottom: 12px;
+    }
+    .qr-close {
+      display:inline-block;
+      margin-top:10px;
+      background:#e6e6e6;
+      padding:8px 12px;
+      border-radius:8px;
+      cursor:pointer;
+    }
+    .qr-actions {
+      margin-top:12px;
+      display:flex;
+      gap:8px;
+      justify-content:center;
+      flex-wrap:wrap;
+    }
+    .qr-actions a {
+      padding:8px 12px;
+      border-radius:8px;
+      text-decoration:none;
+      background:#25D366;
+      color:#fff;
+      font-weight:700;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="carrito-container">
+    <h2>🛒 Tu Carrito</h2>
+
+    <table id="tabla-carrito">
+      <thead>
+        <tr>
+          <th>Producto</th>
+          <th>Precio</th>
+          <th>Cantidad</th>
+          <th>Subtotal</th>
+          <th>Eliminar</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <div class="total" id="total">Total: $0</div>
+
+    <button class="btn-vaciar" onclick="vaciarCarrito()">Vaciar carrito</button>
+    <button class="btn-comprar" id="boton-comprar">Comprar</button>
+
+    <div class="nav">
+      <a href="index.html">Volver al inicio</a> |
+      <a href="productos.html">Seguir comprando</a>
+    </div>
+
+    <
+    <div id="metodos-pago" class="metodos-pago" style="display:none;">
+      <h3>Elige tu método de pago</h3>
+      <button class="btn-pago nequi" onclick="startNequiPayment()">
+        <img src="JPGS/logo-nequi.png" alt="Nequi" class="logo-pago" /> Pagar con Nequi
+      </button>
+      <button class="btn-pago bancolombia" onclick="openQR('bancolombia')">
+        <img src="JPGS/logo-bancolombia-png.png" alt="Bancolombia" class="logo-pago" /> Pagar con Bancolombia (QR)
+      </button>
+    </div>
+  </div>
+
+  
+  <div id="qr-modal" class="qr-modal" aria-hidden="true">
+    <div class="qr-card">
+      <h3 id="qr-title">Pagar</h3>
+      <p class="small" id="qr-sub"></p>
+      <img id="qr-image" class="qr" src="" alt="QR de pago">
+      <div id="qr-amount" class="small"></div>
+      <div class="qr-actions">
+        <a id="whatsapp-after" href="#" target="_blank">Enviar comprobante por WhatsApp</a>
+        <button class="qr-close" onclick="closeQR()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tablaBody = document.querySelector('#tabla-carrito tbody');
+    const totalDiv = document.getElementById('total');
+
+    function cargarCarrito() {
+      const carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+      tablaBody.innerHTML = '';
+      let total = 0;
+
+      carrito.forEach((producto, index) => {
+        const cantidad = producto.cantidad || 1;
+        const subtotal = producto.precio * cantidad;
+        total += subtotal;
+
+        const fila = document.createElement('tr');
+        fila.innerHTML = `
+          <td>${producto.nombre}</td>
+          <td>$${producto.precio.toLocaleString()}</td>
+          <td>
+            <button class="btn-cantidad" onclick="cambiarCantidad(${index}, -1)">−</button>
+            ${cantidad}
+            <button class="btn-cantidad" onclick="cambiarCantidad(${index}, 1)">+</button>
+          </td>
+          <td>$${subtotal.toLocaleString()}</td>
+          <td>
+            <button class="btn-eliminar" onclick="eliminarProducto(${index})">
+              <i class="fas fa-trash-alt"></i>
+            </button>
+          </td>
+        `;
+        tablaBody.appendChild(fila);
+      });
+
+      totalDiv.textContent = `Total: $${total.toLocaleString()}`;
+    }
+
+    function cambiarCantidad(index, cambio) {
+      const carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+      if (!carrito[index]) return;
+
+      carrito[index].cantidad = (carrito[index].cantidad || 1) + cambio;
+      if (carrito[index].cantidad < 1) carrito.splice(index, 1);
+
+      localStorage.setItem('carrito', JSON.stringify(carrito));
+      cargarCarrito();
+    }
+
+    function eliminarProducto(index) {
+      const carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+      carrito.splice(index, 1);
+      localStorage.setItem('carrito', JSON.stringify(carrito));
+      cargarCarrito();
+    }
+
+    function vaciarCarrito() {
+      localStorage.removeItem('carrito');
+      cargarCarrito();
+      document.getElementById('metodos-pago').style.display = 'none';
+    }
+
+    document.getElementById("boton-comprar").addEventListener("click", function () {
+      const carrito = JSON.parse(localStorage.getItem("carrito")) || [];
+      if (carrito.length === 0) {
+        alert("Tu carrito está vacío");
+      } else {
+        document.getElementById("metodos-pago").style.display = "block";
+        window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+      }
+    });
+
+    /* Funciones de pago */
+    function getTotalCarrito() {
+      const carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+      return carrito.reduce((acc, p) => acc + (p.precio * (p.cantidad || 1)), 0);
+    }
+
+    function formatPesos(n) {
+      return n.toLocaleString('es-CO');
+    }
+
+    function startNequiPayment() {
+      const numero = '573155756307';
+      const total = getTotalCarrito();
+      const enlaceNequi = `nequi://send?phone=${numero}&amount=${total}`;
+      window.location.href = enlaceNequi;
+
+      setTimeout(() => {
+        openQR('nequi', total);
+      }, 1200);
+    }
+
+    function openQR(tipo, total = null) {
+      const modal = document.getElementById('qr-modal');
+      const img = document.getElementById('qr-image');
+      const title = document.getElementById('qr-title');
+      const sub = document.getElementById('qr-sub');
+      const amountEl = document.getElementById('qr-amount');
+      const wa = document.getElementById('whatsapp-after');
+      const totalCarrito = total || getTotalCarrito();
+
+      if (tipo === 'nequi') {
+        title.textContent = 'Pagar con Nequi';
+        img.src = 'JPGS/qr-nequi.jpeg';
+        sub.textContent = 'Escanea este código con tu app de Nequi o usa el enlace directo.';
+        amountEl.textContent = `Monto sugerido: $${formatPesos(totalCarrito)}`;
+        wa.href = `https://wa.me/573155756307?text=${encodeURIComponent(`Hola, ya pagué $${formatPesos(totalCarrito)} por Nequi. Adjunto comprobante. ¡Gracias!`)}`;
+      } else {
+        title.textContent = 'Pagar con Bancolombia';
+        img.src = 'JPGS/qr-bancolombia.jpeg';
+        sub.textContent = 'Escanea este código con tu app Bancolombia.';
+        amountEl.textContent = `Monto sugerido: $${formatPesos(totalCarrito)}`;
+        wa.href = `https://wa.me/573155756307?text=${encodeURIComponent(`Hola, ya pagué $${formatPesos(totalCarrito)} por Bancolombia. Adjunto comprobante. ¡Gracias!`)}`;
+      }
+
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeQR() {
+      const modal = document.getElementById('qr-modal');
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+
+    document.getElementById('qr-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'qr-modal') closeQR();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeQR();
+    });
+
+    cargarCarrito();
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
